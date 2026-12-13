@@ -15,11 +15,12 @@ final class Calendar
         int $end,
         string $location = '',
         string $description = '',
+        bool $waitForResult = false,
     ): NativeRequest {
         if (trim($title) === '' || $end <= $start) {
             throw new \InvalidArgumentException('Invalid add arguments.');
         }
-        return Native::request('calendar', 'add', compact('title', 'start', 'end', 'location', 'description'));
+        return Native::request('calendar', 'add', compact('title', 'start', 'end', 'location', 'description', 'waitForResult'));
     }
 
     public static function show(int $timestamp): NativeRequest

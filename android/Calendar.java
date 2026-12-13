@@ -11,6 +11,17 @@ import android.provider.CalendarContract.Events;
 import android.content.ContentUris;
 
 public final class Calendar implements SurfacePlugin {
+    private static final int ADD = 0x5c35;
+    private Consumer<JSONObject> editor;
+
+    @Override
+    public void onActivityResult(int code, int result, Intent data) {
+        if (code != ADD || editor == null) return;
+        Consumer<JSONObject> callback = editor;
+        editor = null;
+        reply(callback, result == Activity.RESULT_OK ? "saved" : "unconfirmed", null);
+    }
+
     private static void reply(Consumer<JSONObject> done, Object value, String error) {
         try {
             JSONObject response = new JSONObject().put("ok", error == null);
@@ -40,8 +51,14 @@ public final class Calendar implements SurfacePlugin {
                     CalendarContract.CONTENT_URI.buildUpon().appendPath("time").build(),
                     Math.multiplyExact(p.getLong("timestamp"), 1000L)));
             } else throw new IllegalArgumentException("Unknown operation");
-            a.startActivity(intent);
-            reply(done, true, null);
+            if ("add".equals(op) && p.optBoolean("waitForResult")) {
+                if (editor != null) throw new IllegalStateException("Event editor already open");
+                a.startActivityForResult(intent, ADD);
+                editor = done;
+            } else {
+                a.startActivity(intent);
+                reply(done, true, null);
+            }
         } catch (Exception error) {
             reply(done, null, error.toString());
         }

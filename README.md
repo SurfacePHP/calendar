@@ -9,5 +9,9 @@ Each call returns a `Surface\NativeRequest`; handle errors and cancellation.
 use Surface\Calendar\Calendar;
 ```
 
-- `Calendar::add(string $title, int $start, int $end, string $location = '', string $description = '')`
+- `Calendar::add(string $title, int $start, int $end, string $location = '', string $description = '', bool $waitForResult = false)`
 - `Calendar::show(int $timestamp)`
+
+Pass `waitForResult: true` to `add` to wait for the editor to return.
+`saved` means the editor returned `RESULT_OK`. `unconfirmed` covers
+cancellation and calendar apps that do not report saves. `show` opens the date only.
