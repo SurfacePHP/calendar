@@ -1,13 +1,40 @@
-# surfacephp/calendar
+<p align="center">
+  <a href="https://github.com/SurfacePHP/surface"><img src="docs/banner.svg" alt="SurfacePHP Calendar" width="100%"></a>
+</p>
 
-System calendar event editor and date viewer. Times are Unix seconds. add opens a user-confirmed editor and returns true on handoff, not proof of saving. Requires a calendar app.
+<p align="center"><strong>Open the system calendar with a new event ready for review.</strong></p>
 
-Android 13+ · MIT. Install from a private Composer repository and rebuild the app.
-Each call returns a `Surface\NativeRequest`; handle errors and cancellation.
+<p align="center">
+  <a href="#installation">Installation</a> ·
+  <a href="#usage">Usage</a> ·
+  <a href="src/Calendar.php">PHP API</a> ·
+  <a href="https://github.com/SurfacePHP/surface/blob/main/docs/plugins.md">Plugin guide</a> ·
+  <a href="LICENSE">MIT</a>
+</p>
+
+## Installation
+
+```sh
+composer require surfacephp/calendar
+```
+
+Rebuild your Android app (API 33+).
+
+## Usage
+
+Create a 30-minute event starting in an hour. Times are Unix seconds.
 
 ```php
 use Surface\Calendar\Calendar;
+
+$start = time() + 3600;
+$event = Calendar::add('Design review', $start, $start + 1800);
 ```
+
+<details>
+<summary>API notes and limitations</summary>
+
+System calendar event editor and date viewer. Times are Unix seconds. add opens a user-confirmed editor and returns true on handoff, not proof of saving. Requires a calendar app.
 
 - `Calendar::add(string $title, int $start, int $end, string $location = '', string $description = '', bool $waitForResult = false)`
 - `Calendar::show(int $timestamp)`
@@ -15,3 +42,5 @@ use Surface\Calendar\Calendar;
 Pass `waitForResult: true` to `add` to wait for the editor to return.
 `saved` means the editor returned `RESULT_OK`. `unconfirmed` covers
 cancellation and calendar apps that do not report saves. `show` opens the date only.
+
+</details>
