@@ -5,6 +5,10 @@
 <p align="center"><strong>Open the system calendar with a new event ready for review.</strong></p>
 
 <p align="center">
+  <a href="https://packagist.org/packages/surfacephp/calendar"><img alt="Packagist downloads" src="https://img.shields.io/packagist/dt/surfacephp/calendar?style=flat-square&amp;logo=packagist"></a>
+</p>
+
+<p align="center">
   <a href="#installation">Installation</a> ·
   <a href="#usage">Usage</a> ·
   <a href="src/Calendar.php">PHP API</a> ·
