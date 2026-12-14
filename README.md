@@ -25,6 +25,9 @@ composer require surfacephp/calendar
 
 Rebuild your Android app (API 33+).
 
+On iOS 17+, the development backend uses the system event editor without
+calendar read access. `show()` opens Calendar if the device supports its URL.
+
 ## Usage
 
 Create a 30-minute event starting in an hour. Times are Unix seconds.
