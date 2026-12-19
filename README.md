@@ -56,3 +56,8 @@ cancellation and calendar apps that do not report saves. `show` opens the date o
 ## Sponsors
 
 **Fully funded by [Layeron](https://layeron.dev).** · [Open Collective](https://opencollective.com/surfacephp) · [Become a sponsor](https://github.com/SurfacePHP/surface#sponsors)
+
+
+## Desktop support
+
+Linux, Windows and macOS: add opens a temporary UTF-8 iCalendar file in your default handler. Save is not confirmed. show opens the requested local day in Google Calendar, passing only the date. Temporary exports are retained for up to five minutes while the app runs; clean the OS temp folder after abnormal exits.
