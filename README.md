@@ -19,6 +19,8 @@
 
 ## Installation
 
+With the offline SDK, run `surface plugin add calendar` in the project. With Composer:
+
 ```sh
 composer require surfacephp/calendar
 ```
@@ -52,6 +54,23 @@ Pass `waitForResult: true` to `add` to wait for the editor to return.
 cancellation and calendar apps that do not report saves. `show` opens the date only.
 
 </details>
+
+## Migration to 1.0.0
+
+Rebuild to use the Android editor deadline. With `waitForResult: true` a
+missing result rejects after 240 seconds. The user may still have saved the
+event. Check the calendar before retrying. Handle a missing calendar app
+through the request's error callback. Invalid intervals fail in PHP before
+handoff. The SDK's `tests/android-providers.php` uses a local calendar and
+checks the saved start and end times.
+
+On iOS the editor also has a 240-second deadline. With `waitForResult: true`
+the EventKit save action returns `saved`. Cancelling or leaving the app
+returns `unconfirmed`. A timeout rejects the request. An open draft stays
+editable after either interruption. Check the calendar before retrying.
+`show()` accepts whole Unix seconds in years 1–9999, returns the system
+handoff result and rejects after 15 seconds without a reply. Use the SDK's
+`tests/apple-callbacks.php --package calendar` for simulated editor replies.
 
 ## Sponsors
 

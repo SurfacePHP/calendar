@@ -9,18 +9,31 @@ import android.content.Intent;
 import android.provider.CalendarContract;
 import android.provider.CalendarContract.Events;
 import android.content.ContentUris;
+import android.os.Handler;
+import android.os.Looper;
 
 public final class Calendar implements SurfacePlugin {
-    private static final int ADD = 0x5c35;
+    private static int serial;
+    private int editorCode;
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private final Runnable timeout = () -> finish(null, "Calendar editor timed out; save unconfirmed");
     private Consumer<JSONObject> editor;
 
     @Override
     public void onActivityResult(int code, int result, Intent data) {
-        if (code != ADD || editor == null) return;
+        if (code != editorCode || editor == null) return;
+        finish(result == Activity.RESULT_OK ? "saved" : "unconfirmed", null);
+    }
+
+    private void finish(String result, String error) {
+        if (editor == null) return;
+        ui.removeCallbacks(timeout);
         Consumer<JSONObject> callback = editor;
         editor = null;
-        reply(callback, result == Activity.RESULT_OK ? "saved" : "unconfirmed", null);
+        reply(callback, result, error);
     }
+
+    @Override public void onHostDestroyed() { finish(null, "Calendar host destroyed"); }
 
     private static void reply(Consumer<JSONObject> done, Object value, String error) {
         try {
@@ -38,6 +51,11 @@ public final class Calendar implements SurfacePlugin {
         try {
             Intent intent;
             if ("add".equals(op)) {
+                if (!(p.opt("title") instanceof String) || p.getString("title").trim().isEmpty()
+                        || !(p.opt("start") instanceof Integer || p.opt("start") instanceof Long)
+                        || !(p.opt("end") instanceof Integer || p.opt("end") instanceof Long)
+                        || (p.has("waitForResult") && !(p.opt("waitForResult") instanceof Boolean)))
+                    throw new IllegalArgumentException("Invalid event arguments");
                 long start = p.getLong("start"), end = p.getLong("end");
                 if (end <= start) throw new IllegalArgumentException("Invalid event interval");
                 intent = new Intent(Intent.ACTION_INSERT, Events.CONTENT_URI)
@@ -53,14 +71,17 @@ public final class Calendar implements SurfacePlugin {
             } else throw new IllegalArgumentException("Unknown operation");
             if ("add".equals(op) && p.optBoolean("waitForResult")) {
                 if (editor != null) throw new IllegalStateException("Event editor already open");
-                a.startActivityForResult(intent, ADD);
+                editorCode = 0x7a00 | (++serial & 0xff);
                 editor = done;
+                ui.postDelayed(timeout, 240_000);
+                a.startActivityForResult(intent, editorCode);
             } else {
                 a.startActivity(intent);
                 reply(done, true, null);
             }
         } catch (Exception error) {
-            reply(done, null, error.toString());
+            if (editor == done) finish(null, "Cannot open calendar editor");
+            else reply(done, null, error.toString());
         }
     }
 
